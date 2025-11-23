@@ -1,0 +1,176 @@
+// ---------------- MOTOR SÜRÜCÜ PİNLERİ ----------------
+const int motorA1  = 5;
+const int motorA2  = 6;
+const int motorB1  = 10;
+const int motorB2  = 9;
+
+// ---------------- LED ANİMASYON ----------------
+const int led1 = 7;
+const int led2 = 8;
+bool calis = false;  // K / k animasyon durumu
+
+// ---------------- W / w ÇIKIŞ KONTROL ----------------
+const int cikanPin = 12; // Bu pin U/u kodunda da kullanılıyor
+
+// ---------------- V / v ÇIKIŞ KONTROL ----------------
+const int pin13 = 13;
+
+// ---------------- B / s ÇIKIŞ KONTROL ----------------
+const int pin11_B = 11;
+
+// ---------------- U / u YANIŞ SÖNME ----------------
+const int pin11_U = 11;
+const int pin12_U = 12;
+bool blinkActive = false;  
+
+// ---------------- MOTOR DEĞİŞKENLERİ ----------------
+int state;
+int vSpeed = 255;
+
+
+void setup() {
+
+  // Motor pinleri
+  pinMode(motorA1, OUTPUT);
+  pinMode(motorA2, OUTPUT);
+  pinMode(motorB1, OUTPUT);
+  pinMode(motorB2, OUTPUT);
+
+  // LED animasyonu
+  pinMode(led1, OUTPUT);
+  pinMode(led2, OUTPUT);
+
+  // W/w
+  pinMode(cikanPin, OUTPUT);
+
+  // V/v
+  pinMode(pin13, OUTPUT);
+
+  // B/s
+  pinMode(pin11_B, OUTPUT);
+
+  // U/u
+  pinMode(pin11_U, OUTPUT);
+  pinMode(pin12_U, OUTPUT);
+
+  Serial.begin(9600);
+}
+
+
+
+void loop() {
+
+  // ---------------- TÜM KOMUTLARI OKU ----------------
+  if (Serial.available()) {
+    state = Serial.read();
+  }
+
+
+  // -------------------------------- MOTOR KONTROLLERİ --------------------------------
+
+  if (state == '0') vSpeed = 0;
+  if (state == '1') vSpeed = 100;
+  if (state == '2') vSpeed = 180;
+  if (state == '3') vSpeed = 200;
+  if (state == '4') vSpeed = 255;
+
+  if (state == 'F') { // ileri
+    analogWrite(motorA1, vSpeed); analogWrite(motorA2, 0);
+    analogWrite(motorB1, vSpeed); analogWrite(motorB2, 0);
+  }
+
+  else if (state == 'G') { // ileri sol
+    analogWrite(motorA1, vSpeed); analogWrite(motorA2, 0);
+    analogWrite(motorB1, 100);    analogWrite(motorB2, 0);
+  }
+
+  else if (state == 'I') { // ileri sağ
+    analogWrite(motorA1, 100);    analogWrite(motorA2, 0);
+    analogWrite(motorB1, vSpeed); analogWrite(motorB2, 0);
+  }
+
+  else if (state == 'B') { // geri
+    analogWrite(motorA1, 0);      analogWrite(motorA2, vSpeed);
+    analogWrite(motorB1, 0);      analogWrite(motorB2, vSpeed);
+  }
+
+  else if (state == 'H') { // geri sol
+    analogWrite(motorA1, 0);      analogWrite(motorA2, 100);
+    analogWrite(motorB1, 0);      analogWrite(motorB2, vSpeed);
+  }
+
+  else if (state == 'J') { // geri sağ
+    analogWrite(motorA1, 0);      analogWrite(motorA2, vSpeed);
+    analogWrite(motorB1, 0);      analogWrite(motorB2, 100);
+  }
+
+  else if (state == 'L') { // sol
+    analogWrite(motorA1, vSpeed); analogWrite(motorA2, 150);
+    analogWrite(motorB1, 0);      analogWrite(motorB2, 0);
+  }
+
+  else if (state == 'R') { // sağ
+    analogWrite(motorA1, 0);      analogWrite(motorA2, 0);
+    analogWrite(motorB1, vSpeed); analogWrite(motorB2, 150);
+  }
+
+  else if (state == 'S') { // stop
+    analogWrite(motorA1, 0); analogWrite(motorA2, 0);
+    analogWrite(motorB1, 0); analogWrite(motorB2, 0);
+  }
+
+
+
+  // -------------------------------- LED ANİMASYON (K / k) --------------------------------
+  if (state == 'K') calis = true;
+  if (state == 'k') calis = false;
+
+  if (calis) {
+    digitalWrite(led1, LOW);
+    digitalWrite(led2, HIGH);
+    delay(700);
+
+    digitalWrite(led1, HIGH);
+    digitalWrite(led2, LOW);
+    delay(700);
+  }
+  else {
+    digitalWrite(led1, LOW);
+    digitalWrite(led2, LOW);
+  }
+
+
+  // -------------------------------- W / w ÇIKIŞ --------------------------------
+  if (state == 'W') digitalWrite(cikanPin, HIGH);
+  if (state == 'w') digitalWrite(cikanPin, LOW);
+
+
+  // -------------------------------- V / v ÇIKIŞ --------------------------------
+  if (state == 'V') digitalWrite(pin13, HIGH);
+  if (state == 'v') digitalWrite(pin13, LOW);
+
+
+  // -------------------------------- B / s ÇIKIŞ --------------------------------
+  if (state == 'B') digitalWrite(pin11_B, HIGH);
+  if (state == 's') digitalWrite(pin11_B, LOW);
+
+
+  // -------------------------------- U / u YANIP SÖNME --------------------------------
+  if (state == 'U') blinkActive = true;
+  if (state == 'u') {
+    blinkActive = false;
+    digitalWrite(pin11_U, LOW);
+    digitalWrite(pin12_U, LOW);
+  }
+
+  if (blinkActive) {
+    digitalWrite(pin11_U, HIGH);
+    digitalWrite(pin12_U, HIGH);
+    delay(500);
+
+    digitalWrite(pin11_U, LOW);
+    digitalWrite(pin12_U, LOW);
+    delay(500);
+  }
+
+}
